@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
-public class Store(DbContextOptions<Store> options) : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext(options)
+public class Store(DbContextOptions options) : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext(options)
 {
     public DbSet<LoginSession> Sessions => Set<LoginSession>();
     protected override void OnModelCreating(ModelBuilder model)

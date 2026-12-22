@@ -6,7 +6,7 @@ React renders seven views of a private workspace. Vite produces api/wwwroot. ASP
 - POST /api/analyse accepts a note and calendar reference date. Analyst calls Gemini or looks up an exact sample, validates the result and caches a draft for 30 minutes. No database mutation occurs here.
 - POST /api applies a command with a revision. Approval takes quotes and original text from the cached draft. New dependency indices resolve to persistent IDs. The server traverses the final graph to reject missing nodes and cycles before SaveChanges. Completion is independent of approval.
 
-SQLite holds one versioned JSON aggregate per owner through EF Core. This keeps note approval atomic and lets a stale browser tab fail safely. It rewrites the workspace on every change. A large or shared deployment should use normalised tables, indexed queries and paginated reads.
+SQLite locally and PostgreSQL on Render each hold one versioned JSON aggregate per owner through EF Core. This keeps note approval atomic and lets a stale browser tab fail safely. It rewrites the workspace on every change. A large or shared deployment should use normalised tables, indexed queries and paginated reads.
 
 The browser ranks only unfinished, unblocked work. Deadline points are 100 overdue, 75 today, 40 within three days, 15 within seven. Each direct open dependent adds 20 up to 60. High adds 30 and medium adds 10. Ties preserve creation order. Similarity uses the Dice coefficient over unique title words with a 0.66 threshold. Recommendations never cause writes.
 
@@ -32,4 +32,4 @@ SessionGuard schedules the five-minute warning and workspace lock from server ti
 
 ## Email registration
 
-The migration checks existing trimmed, normalized email values before creating a unique EmailIndex on AspNetUsers.NormalizedEmail. Identity RequireUniqueEmail remains enabled. Registration trims on both sides, uses Identity normalization, and creates the account and workspace in a transaction. Duplicate Identity results and SQLite uniqueness conflicts return the same sign-in guidance. Registration never updates an existing user.
+The migration checks existing trimmed, normalized email values before creating a unique EmailIndex on AspNetUsers.NormalizedEmail. Identity RequireUniqueEmail remains enabled. Registration trims on both sides, uses Identity normalization, and creates the account and workspace in a transaction. Duplicate Identity results and SQLite or PostgreSQL uniqueness conflicts return the same sign-in guidance. Registration never updates an existing user.

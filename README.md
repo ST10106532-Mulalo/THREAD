@@ -7,6 +7,10 @@ When a deadline changes in a follow-up note, a second checklist can leave me wit
 
 **Developer** · Mulalo
 
+## Hosting on Render
+
+The [deployment guide](docs/DEPLOYMENT.md) covers the Docker build, Supabase PostgreSQL, cookie keys, AI limits and checks after deployment. The hosted database starts empty. Running the app locally keeps your SQLite accounts and notes on your computer.
+
 ## Run it locally
 
 Use Windows x64, the .NET 8 SDK and Node.js 24 with npm. The first run needs internet access to download dependencies. From the repository root in PowerShell, trust the local development certificate if you have not already done so, then start THREAD.
@@ -86,6 +90,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Review.ps1
 | “Review the API contract” and “Check the endpoint agreement” share few words. The title matcher may miss the handover. | Collect pairs of real paraphrases and unrelated tasks. Compare matching rules against both before changing the threshold. |
 | “Next Friday” is left blank. A follow-up may change a deadline without mentioning the owner. | Show the possible calendar dates beside the quote and test follow-ups that omit previously agreed details. Keep the final choice with the user. |
 | Two runs of five related examples are too few to estimate accuracy. Voice tests used synthetic audio. | Start with consented South African English and multilingual clips. Track wrong names, omitted actions and deadline errors separately, since they need different fixes. |
-| The app runs on localhost. SQLite and temporary files are accessible to anyone with sufficient filesystem access. There is no password recovery. | Add a tested backup and recovery process before using THREAD as the only record of important commitments. |
+| On a local installation, SQLite and temporary files are accessible to anyone with sufficient filesystem access. There is no password recovery. | Add a tested backup and recovery process before using THREAD as the only record of important commitments. |
 
 [Architecture](docs/ARCHITECTURE.md) · [Test coverage](docs/TESTING.md) · [Development log](docs/DEVELOPMENT-LOG.md)

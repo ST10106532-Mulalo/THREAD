@@ -13,10 +13,14 @@ var reviewing = builder.Configuration["THREAD_TEST"] == "1";
 var clockId = Guid.TryParseExact(builder.Configuration["THREAD_CLOCK"], "N", out var clockRun) && reviewing ? clockRun.ToString("N") : null;
 var database = reviewing ? $"review-{clockId ?? Guid.NewGuid().ToString("N")}.db" : "private.db";
 builder.Services.AddSingleton<TimeProvider>(clockId == null ? TimeProvider.System : new ReviewClock($"../.local/{clockId}.clock"));
-builder.Services.AddDbContext<Store>(o => o.UseSqlite($"Data Source={database}"));
+
 builder.Services.AddMemoryCache();
 var analystClient = builder.Services.AddHttpClient<Analyst>();
 var simulated = builder.Configuration["THREAD_TEST"] == "1" && builder.Configuration["THREAD_FAKE"] == "1";
+var hosted = builder.Configuration.GetValue<bool>("THREAD_POSTGRES") || builder.Configuration["RENDER"] == "true";
+string? publicHost = null;
+if (hosted) publicHost = Production.Configure(builder, analystClient, voiceClient);
+else builder.Services.AddDbContext<Store>(o => o.UseSqlite($"Data Source={database}"));
 if (simulated)
 {
     builder.Configuration["GEMINI_API_KEY"] = "isolated-test";
@@ -38,6 +42,7 @@ app.Use(async (ctx, next) =>
         ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>()!.MaxRequestBodySize = limits.Bytes;
     await next();
 });
+app.FrontDoor(publicHost);
 app.UseRouting();
 app.UseAuthentication();
 app.Use(async (ctx, next) =>
@@ -48,7 +53,7 @@ app.Use(async (ctx, next) =>
         ctx.Response.StatusCode = 401;
         return;
     }
-    if (ctx.Request.Host.Host is not ("localhost" or "127.0.0.1") || (ctx.Request.Method == "POST" && !await ctx.RequestServices.GetRequiredService<IAntiforgery>().IsRequestValidAsync(ctx)))
+    if (ctx.Request.Method == "POST" && !await ctx.RequestServices.GetRequiredService<IAntiforgery>().IsRequestValidAsync(ctx))
     {
         ctx.Response.StatusCode = 403; return;
     }

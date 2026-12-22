@@ -50,20 +50,25 @@
     <h2>Private workspaces</h2>
     <p>
       THREAD stores account details, password hashes, preferences, approved
-      notes, commitments and their history in a local database. Your sign-in
+      notes, commitments and their history. Local installations use SQLite.
+      The hosted version runs on Render and stores this data in Supabase
+      PostgreSQL. Your sign-in
       cookie identifies your account. THREAD stores the time of the last
       interaction for each session, without recording what you typed or clicked.
       Your session expires after four hours of inactivity, even with Remember me
       enabled. The database is not encrypted by THREAD. Protect access to the
-      computer and its backups.
+      server and its backups. The hosted version stores encrypted cookie
+      protection keys and records the account ID and time of AI requests
+      to enforce usage limits. It clears usage entries older than 24 hours
+      on the next successful reservation.
     </p>
     <h2>Voice and AI analysis</h2>
     <p>
       Get consent from everyone before recording. Recording starts only when you
       request it. After you confirm transcription, THREAD converts the audio
-      locally and sends it to Google’s Gemini API. Temporary input files are
+      on the server and sends it to Google’s Gemini API. Temporary input files are
       removed after conversion. THREAD does not save audio to your workspace. A
-      crash may leave temporary files on the computer.
+      crash may leave temporary files on the server.
     </p>
     <p>
       When you request AI analysis, THREAD sends the note or edited transcript
@@ -80,7 +85,7 @@
       duplicate requests. Analysis drafts expire after 30 minutes. Approved text
       stays in Note History until you delete it. Deleting a note removes its
       evidence links. Related tasks and their history remain until you delete
-      those tasks. Local deletion does not erase backups or copies held by
+      those tasks. Deleting a note does not erase backups or copies held by
       Google.
     </p>
     <a href="/">Open THREAD</a>

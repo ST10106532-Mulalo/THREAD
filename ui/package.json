@@ -12,7 +12,6 @@
     "react-dom": "^19"
   },
   "devDependencies": {
-    "@seankit/ffmpeg-win32-x64": "9.0.2",
     "@tailwindcss/vite": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -22,5 +21,8 @@
     "typescript": "^5",
     "vite": "^7",
     "vitest": "^4"
+  },
+  "optionalDependencies": {
+    "@seankit/ffmpeg-win32-x64": "9.0.2"
   }
 }

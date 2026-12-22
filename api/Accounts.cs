@@ -69,7 +69,7 @@ public static class Accounts
             const string duplicate = "An account already uses this email. Sign in to continue.";
             IdentityResult result;
             try { result = await users.CreateAsync(user, form.Password); }
-            catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+            catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 } or Npgsql.PostgresException { SqlState: "23505" })
             {
                 throw Rules.Error(duplicate);
             }

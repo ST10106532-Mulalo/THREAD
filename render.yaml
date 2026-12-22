@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: thread
+    runtime: docker
+    plan: free
+    branch: codex/publication
+    autoDeployTrigger: "off"
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /readyz
+    envVars:
+      - key: THREAD_DATABASE
+        sync: false
+      - key: THREAD_KEY_PFX
+        sync: false
+      - key: THREAD_AI_MINUTE
+        value: "2"
+      - key: THREAD_AI_DAY
+        value: "10"
+      - key: THREAD_AI_USER_DAY
+        value: "4"

@@ -12,7 +12,7 @@ public record AudioLimits(int Seconds, int Bytes)
 }
 public sealed class Voice(HttpClient http, IConfiguration cfg, IMemoryCache cache, AudioLimits limits)
 {
-    const string Decoder = "../ui/node_modules/@seankit/ffmpeg-win32-x64/bin/ffmpeg.exe";
+    static readonly string Decoder = OperatingSystem.IsLinux() ? "/usr/bin/ffmpeg" : "../ui/node_modules/@seankit/ffmpeg-win32-x64/bin/ffmpeg.exe";
     const string Unavailable = "Voice transcription temporarily unavailable";
     string Model => cfg["GEMINI_MODEL"] ?? "gemini-3.1-flash-lite";
     bool Supported => Model is "gemini-3.1-flash-lite" or "gemini-2.5-flash" or "gemini-2.5-flash-lite";
@@ -85,7 +85,7 @@ public sealed class Voice(HttpClient http, IConfiguration cfg, IMemoryCache cach
         {
             await File.WriteAllBytesAsync(file, data, token);
             var info = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-            info.Environment.Remove("GEMINI_API_KEY");
+            info.Environment.Clear();
             foreach (var part in new[] { "-nostdin", "-v", "error", "-xerror", "-max_alloc", "33554432", "-protocol_whitelist", "file", "-f", format, "-i", file, "-map", "0:a:0", "-vn", "-sn", "-dn", "-threads", "1", "-ac", "1", "-ar", "16000", "-t", (seconds + 1).ToString(), "-f", "s16le", "pipe:1" }) info.ArgumentList.Add(part);
             using var process = Process.Start(info)!;
             using var registration = token.Register(() => { try { process.Kill(true); } catch (InvalidOperationException) { } });

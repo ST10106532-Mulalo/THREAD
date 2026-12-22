@@ -628,7 +628,7 @@ function App({ initial }: { initial: Data }) {
                     </div>
                     <p>
                       {sample !== null
-                        ? "Demonstration · Prewritten results. Approved samples will be saved locally."
+                        ? "Demonstration · Prewritten results. Approved samples will be saved in your workspace."
                         : data.live
                           ? "AI analysis shares this note with an external AI service. Avoid sensitive information."
                           : "AI analysis is temporarily unavailable. Choose a demo to try a sample note."}

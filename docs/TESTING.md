@@ -1,5 +1,18 @@
 # Verification
 
+## Production compatibility
+
+The [production check](../tests/production.py) starts its own disposable PostgreSQL cluster. It needs Python 3.12, PostgreSQL 16 command-line tools, OpenSSL 3 and free ports 5197 and 55497. On Windows it checks the standard PostgreSQL 16 and Git for Windows paths. Run it on an isolated development machine after the UI build, from the repository root.
+
+```powershell
+dotnet publish api -c Release -o .local/prod/api -p:UseAppHost=false
+python tests/production.py
+```
+
+It creates short-lived certificates, uses a non-admin database role, simulates Render HTTPS headers, checks cookies and CSRF, exercises the sample and generation paths, then restarts the process. It deliberately makes the workspace table unavailable to check readiness. The expected database error is in the ignored test log. No Supabase connection or live Gemini key is required. Follow the [deployment checks](DEPLOYMENT.md) separately for Docker, hosted TLS and microphone access.
+
+## Original local assessment
+
 I tested application revision `080d83a` in a separate checkout of the tracked files. This kept generated screenshots and test accounts out of the working app. The [README](../README.md#run-the-checks) gives the commands.
 
 | Check | Final result |
