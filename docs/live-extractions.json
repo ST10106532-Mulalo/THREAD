@@ -1,0 +1,121 @@
+{
+  "revision": "080d83a",
+  "model": "gemini-3.1-flash-lite",
+  "referenceDate": "2026-12-31",
+  "timezone": "Africa/Johannesburg",
+  "description": "Excerpts from the earlier live extraction run. Only task titles, projects, deadlines and prerequisite indices are shown. The personalised demo text was written afterwards.",
+  "results": [
+    {
+      "sample": "Sprint planning",
+      "response": {
+        "tasks": [
+          {
+            "title": "Review API contract",
+            "project": "Engineering",
+            "deadline": "today",
+            "needs": []
+          },
+          {
+            "title": "Publish release checklist",
+            "project": "Engineering",
+            "deadline": "tomorrow",
+            "needs": [
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "sample": "Voice memo",
+      "response": {
+        "tasks": [
+          {
+            "title": "Send launch copy",
+            "project": "Marketing",
+            "deadline": "",
+            "needs": []
+          }
+        ]
+      }
+    },
+    {
+      "sample": "Study plan",
+      "response": {
+        "tasks": [
+          {
+            "title": "Draft outline",
+            "project": "Study group",
+            "deadline": "tomorrow",
+            "needs": []
+          }
+        ]
+      }
+    },
+    {
+      "sample": "Sprint follow-up",
+      "response": {
+        "tasks": [
+          {
+            "title": "Review API contract",
+            "project": "Atlas",
+            "deadline": "tomorrow",
+            "needs": []
+          },
+          {
+            "title": "Publish release checklist",
+            "project": "Atlas",
+            "deadline": "tomorrow",
+            "needs": [
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "sample": "Launch dependencies",
+      "response": {
+        "tasks": [
+          {
+            "title": "Approve design",
+            "project": "Homepage",
+            "deadline": "today",
+            "needs": []
+          },
+          {
+            "title": "Publish homepage",
+            "project": "Homepage",
+            "deadline": "next Friday",
+            "needs": [
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "retry": {
+    "sample": "Sprint planning",
+    "response": {
+      "tasks": [
+        {
+          "title": "Review API contract",
+          "project": "Atlas",
+          "deadline": "today",
+          "needs": []
+        },
+        {
+          "title": "Publish release checklist",
+          "project": "Atlas",
+          "deadline": "tomorrow",
+          "needs": [
+            0
+          ]
+        }
+      ]
+    },
+    "heading": "Project: Atlas\nMeeting: Engineering stand-up"
+  },
+  "originalHeading": "Atlas • Engineering stand-up"
+}
