@@ -19,7 +19,8 @@ public static class Production
         var connection = new NpgsqlConnectionStringBuilder(Required("THREAD_DATABASE"))
         {
             SslMode = SslMode.VerifyFull, MaxPoolSize = 5,
-            Timeout = 8, CommandTimeout = 15, IncludeErrorDetail = false, PersistSecurityInfo = false
+            RootCertificate = Required("THREAD_DATABASE_CA"),
+            Timeout = 30, CommandTimeout = 15, IncludeErrorDetail = false, PersistSecurityInfo = false
         };
         var services = builder.Services;
         services.AddDbContext<PostgresStore>(o => PostgresStore.Configure(o, connection.ConnectionString));

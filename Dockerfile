@@ -24,6 +24,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certi
 WORKDIR /thread/api
 COPY --from=build /out/ ./
 COPY samples/notes.json /thread/samples/notes.json
+COPY database/supabase-root.crt /thread/certs/supabase-root.crt
+ENV THREAD_DATABASE_CA=/thread/certs/supabase-root.crt
 ENV ASPNETCORE_ENVIRONMENT=Production THREAD_POSTGRES=true
 USER app
 EXPOSE 10000

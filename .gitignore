@@ -24,6 +24,8 @@ config.local.*
 *.key
 *.jks
 *.crt
+!database/supabase-root.crt
+*.dpapi
 *.cer
 .npmrc
 secrets.*
@@ -43,6 +45,9 @@ notes.*
 *.sqlite*
 *.bak
 *.sql
+!database/01-roles.sql
+!database/02-migrate.sql
+!database/04-check.sql
 *.dump
 *.db-*
 *.zip

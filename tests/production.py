@@ -100,9 +100,18 @@ with tempfile.TemporaryDirectory(dir=root / ".local") as temp, (root / ".local/p
     run("pg_ctl", "-D", "db", "-l", "pg.log", "-w", "start")
     try:
         password = secrets.token_hex(24)
-        sql(f"CREATE ROLE thread_app LOGIN PASSWORD '{password}'; CREATE SCHEMA thread AUTHORIZATION thread_app;")
+        def script(name):
+            return (root / "database" / name).read_text(encoding="utf-8-sig")
+
+        sql("CREATE ROLE anon; CREATE ROLE authenticated;")
+        # Replace interactive psql password prompts only in this disposable cluster.
+        sql("\n".join(line for line in script("01-roles.sql").splitlines() if not line.startswith(chr(92))))
+        sql(f"ALTER ROLE thread_app PASSWORD '{password}';")
+        sql('SET ROLE thread_migrator;\n' + script("02-migrate.sql"))
+        sql('SET ROLE thread_app;\n' + script("04-check.sql"))
+        env["THREAD_DATABASE_CA"] = str(work / "server.crt")
         env["THREAD_DATABASE"] = (f"Host=127.0.0.1;Port=55497;Database=postgres;Username=thread_app;"
-                                  f"Password={password};Root Certificate={work / 'server.crt'}")
+                                  f"Password={password}")
         start()
         request("/", host="wrong.example.test", expected=403)
         request("/session", proto="http", expected=403)

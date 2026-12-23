@@ -33,8 +33,16 @@ var samples = JsonSerializer.Deserialize<Sample[]>(File.ReadAllText("../samples/
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<Store>();
-    Accounts.CheckBeforeMigration(db, scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.ILookupNormalizer>());
-    db.Database.Migrate();
+    if (hosted)
+    {
+        if (db.Database.GetPendingMigrations().Any())
+            throw new InvalidOperationException("Apply pending database migrations with thread_migrator before starting THREAD.");
+    }
+    else
+    {
+        Accounts.CheckBeforeMigration(db, scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.ILookupNormalizer>());
+        db.Database.Migrate();
+    }
 }
 app.Use(async (ctx, next) =>
 {

@@ -2,63 +2,76 @@
 
 Use this guide after approving publication of `codex/publication`. Keep the development branches private. The Blueprint creates a single free Docker web service. It does not provision a database, a paid disk or a worker. Stop if any screen asks for an upgrade or payment. A successful local test does not establish that the hosted service is live.
 
-## 1. Prepare an empty Supabase project
+## 1. Database roles and TLS
 
-1. In a **Free** organisation, choose **New project**. Pick a region close to the Render service. Save the generated database password in a password manager. This password is for administration only.
-2. Open **Connect** and select **Session pooler**. Copy the host and project reference exactly. Use port 5432, database `postgres` and the session pooler hostname, including its region and numeric prefix. The [shared session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) supports IPv4. Avoid the transaction pooler for this configuration.
-3. Use SQL Editor in this new project to run the following once. The application owns its own schema. Leave `thread` out of the Data API exposed schemas. THREAD needs neither an anon key nor a service role key.
+The existing ThreadAI project has already completed steps 01–04. **Do not rerun the bootstrap scripts against it.** Use the read-only check below to inspect the runtime login. SQLite continues to migrate locally. No local accounts or notes are copied to Supabase.
 
-```sql
-create role thread_app login nosuperuser nocreatedb nocreaterole noinherit nobypassrls;
-grant thread_app to postgres;
-create schema thread authorization thread_app;
-revoke all on schema thread from public, anon, authenticated;
-grant connect on database postgres to thread_app;
-```
+For a new installation, use an empty Supabase Free project with the Data API disabled. From Connect, copy the [session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) host and project reference. Leave the private schema out of exposed schemas. No Supabase API key is required.
 
-4. Generate a unique 48-character random alphanumeric password in a password manager for `thread_app`. To avoid putting the password in SQL history, open PostgreSQL 16 or newer's `psql` from PowerShell. Replace HOST and REF below. The first prompt takes the admin password. The next two take the new role password. For Windows clients without system trust support, supply the appropriate trusted CA bundle via `sslrootcert`. Keep hostname verification enabled.
+The [public CA](../database/supabase-root.crt) is Supabase Root 2021 CA. Its SHA-256 certificate fingerprint is `80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA`. Compare it with the [project certificate](https://supabase.com/docs/guides/database/psql) before setup. If the provider rotates the CA, verify the replacement independently and rebuild the image. Use the DNS name for hostname verification. Never pin a pooler IP or disable certificate checks.
+
+Run these commands from the repository root in a fresh PowerShell window with PostgreSQL 16 on PATH. Replace HOST and REF. Each command prompts for the corresponding role password. Check the target project before proceeding.
 
 ```powershell
-psql "host=HOST port=5432 dbname=postgres user=postgres.REF sslmode=verify-full sslrootcert=system" -W
+$pooler = 'HOST'
+$ref = 'REF'
+$env:PGSSLMODE = 'verify-full'
+$env:PGSSLROOTCERT = (Resolve-Path database/supabase-root.crt).Path
+$env:PGCONNECT_TIMEOUT = '30'
+$env:PGGSSENCMODE = 'disable'
+function Invoke-ThreadSql($role, $file) {
+    psql -X -W -h $pooler -p 5432 -U "$role.$ref" -d postgres -v ON_ERROR_STOP=1 -f $file
+    if ($LASTEXITCODE) { throw 'Stopped. Check the target, TLS, permissions and results.' }
+}
+# Fresh project only. Set two distinct passwords at the hidden prompts.
+Invoke-ThreadSql postgres database/01-roles.sql
+Invoke-ThreadSql thread_migrator database/02-migrate.sql
+
+# Safe to repeat on an existing project.
+Invoke-ThreadSql thread_app database/04-check.sql
 ```
+
+The administrator creates the roles and private schema. The migration login owns the tables. The migration and grants run in one transaction, combining the original schema and permissions steps. The runtime login can save workspaces, manage sessions, record usage and append encrypted keys. It has read-only migration history and cannot create schema objects. Only the runtime password belongs in Render.
+
+Hosted startup checks for pending EF migrations and stops if any are missing. For upgrades, generate the incremental SQL between the installed and target [PostgresStore migrations](../api/PostgresMigrations), review grants for new tables and sequences, back up the database, apply the reviewed changes as the migrator and repeat the runtime check. Never bootstrap an existing schema.
+
+## 2. Render secrets and configuration
+
+Set `THREAD_DATABASE` to this Npgsql connection string. Replace the uppercase placeholders. Double any embedded double quotes inside the quoted password.
 
 ```text
-\password thread_app
-\q
+Host=HOST;Port=5432;Database=postgres;Username=thread_app.REF;Password="ROLE_PASSWORD";SSL Mode=VerifyFull
 ```
 
-5. Prepare this Npgsql value for `THREAD_DATABASE`. Substitute HOST, REF and the **role** password. Keep it in the secret manager. Do not paste it into source files or a Docker build argument.
-
-```text
-Host=HOST;Port=5432;Database=postgres;Username=thread_app.REF;Password=ROLE_PASSWORD;SSL Mode=VerifyFull
-```
-
-THREAD enforces VerifyFull and limits its pool to five connections. The container includes system CA certificates. If verification fails, check the session pooler hostname and certificate chain. Never disable verification. The first startup applies [PostgreSQL migrations](../api/PostgresMigrations) to the private schema using the application role. No SQLite accounts or notes are uploaded. Keep the original SQLite migrations for local use.
-
-## 2. Make a permanent cookie protection secret
-
-Run once in PowerShell 7 on a trusted computer. This creates a certificate in memory, independent of the public HTTPS certificate. The clipboard will contain a private key. Disable clipboard syncing, save the value in a password manager under `THREAD_KEY_PFX`, then clear the clipboard.
+`THREAD_KEY_PFX` is the Base64 encoding of an RSA certificate and private key exported as a PFX with an empty export password. Keep it private and stable. A Windows installation can store the PFX bytes encrypted with current-user DPAPI at `%LOCALAPPDATA%\ThreadAI\key.dpapi`. The encrypted file itself cannot be used as a Render value. On the original PC, use PowerShell 7 under the same Windows account to transfer the secret only when deploying. Disable clipboard history and sync first. Save a second copy in a secure password manager before retiring the PC.
 
 ```powershell
-$rsa = [System.Security.Cryptography.RSA]::Create(3072)
-$req = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new(
-  'CN=THREAD key encryption', $rsa, [System.Security.Cryptography.HashAlgorithmName]::SHA256,
-  [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
-$now = [DateTimeOffset]::UtcNow
-$cert = $req.CreateSelfSigned($now.AddMinutes(-5), $now.AddYears(5))
-[Convert]::ToBase64String($cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Pfx, '')) | Set-Clipboard
-$cert.Dispose()
-$rsa.Dispose()
+$file = Join-Path $env:LOCALAPPDATA 'ThreadAI/key.dpapi'
+$raw = [System.Security.Cryptography.ProtectedData]::Unprotect(
+    [IO.File]::ReadAllBytes($file), $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
+try { [Convert]::ToBase64String($raw) | Set-Clipboard }
+finally { [Array]::Clear($raw, 0, $raw.Length) }
+# After pasting into the secret field and password manager, clear the clipboard.
+# Set-Clipboard -Value 'cleared'
 ```
 
-After saving, run `Set-Clipboard -Value 'cleared'`. The Base64 PFX has an empty export password. Treat the entire value as a secret. The database stores the ASP.NET Data Protection key ring encrypted with this certificate. Keep a separate secure backup of the PFX. Reuse it across restarts, deployments and database restores. Losing or replacing it can break authentication and CSRF protection for existing sessions. Schedule a rotation with old-key decryption support before five years. The app rejects an expired certificate at startup.
+For a separate new installation with no previous key ring, generate a new RSA 3072 self-signed certificate with a private key and export it in the format above. Never replace a deployed certificate without preserving old-key decryption. The certificate protects the key ring in PostgreSQL and is independent of the pooler's public CA. Plan rotation before expiration.
+
+| Source | Variables |
+| --- | --- |
+| Required Blueprint secrets | `THREAD_DATABASE`, `THREAD_KEY_PFX` |
+| Optional live AI | `GEMINI_API_KEY`, optional `GEMINI_MODEL` override |
+| Blueprint defaults | `THREAD_AI_MINUTE`, `THREAD_AI_DAY`, `THREAD_AI_USER_DAY` |
+| Dockerfile defaults | `THREAD_DATABASE_CA=/thread/certs/supabase-root.crt`, `THREAD_POSTGRES=true`, `ASPNETCORE_ENVIRONMENT=Production` |
+| Render supplies | `PORT`, `RENDER_EXTERNAL_HOSTNAME`, `RENDER` |
+
 
 ## 3. Check the container before deployment
 
 From the repository root on a Linux Docker host or Docker Desktop in Linux container mode, run `docker build --platform linux/amd64 -t thread:check .`. The [.dockerignore](../.dockerignore) allowlist excludes local databases, environment files, Git history, recordings and test artefacts. The runtime runs as the non-root app user and includes FFmpeg. Check the image without any credentials.
 
 ```powershell
-docker run --rm --entrypoint sh thread:check -c 'test -s wwwroot/index.html && test -s ../samples/notes.json && test -w ../.local/audio && ffmpeg -version && id'
+docker run --rm --entrypoint sh thread:check -c 'test -s wwwroot/index.html && test -s ../certs/supabase-root.crt && test -s ../samples/notes.json && test -w ../.local/audio && ffmpeg -version && id'
 ```
 
 ## 4. Configure Render

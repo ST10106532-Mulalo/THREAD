@@ -1,5 +1,8 @@
 **
 !global.json
+!database/
+database/**
+!database/supabase-root.crt
 !api/
 api/**
 !api/*.cs
