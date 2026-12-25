@@ -1,6 +1,31 @@
 # Verification
 
-## Production compatibility
+## Production acceptance
+
+**Passed on the [live application](https://thread-zz37.onrender.com/) after a fresh deployment of `0f01529`.** These observations describe one hosted run, separate from the 36 automated tests below. The AI calls used live responses with simulation disabled.
+
+| Check | Observed result |
+| --- | --- |
+| Availability | Both `/healthz` and `/readyz` returned HTTP 200 before testing and again after cleanup. |
+| Data Protection | The key ID in a fresh authentication cookie matched the only active key. Its embedded certificate matched the replacement fingerprint and the replacement private key successfully unwrapped it. The previous certificate did not match. I removed the temporary safeguard, rechecked the key and confirmed no temporary restrictions remained. |
+| Accounts | Registration succeeded. A second registration with different casing and outer spaces was rejected. The original login still worked. Logout invalidated a previously issued cookie. |
+| Access controls | Anonymous workspace access and a request missing its CSRF token were rejected. The authentication cookie had Secure, HttpOnly and SameSite=Strict. The browser received HSTS and Content Security Policy headers. |
+| Task history and isolation | I created and edited a task, marked it complete in Chrome and signed out. After signing back in, the edited title, completion and both history entries remained. A stale update failed. A second account saw an empty workspace and could not change the first account’s task. |
+| Session timing | The initial deadline was four hours away. Background requests left it unchanged. The activity endpoint extended it. The exact expiry boundary and two-tab warning flow were tested separately with a controlled clock. |
+| Live AI | Analysis and transcription both returned HTTP 200. A transcription request without consent was rejected. See the [inputs and expected results](AI-EVALUATION.md#hosted-analysis-and-transcription). |
+| Shared quota | With no prior usage in the measured window, the first account made two successful generation requests. A third request from the second account in the same minute returned HTTP 400 with the usage-limit message. Only two generation attempts were recorded. |
+| Browser layout | Chrome showed zero horizontal overflow on the dashboard at 1360, 768, 390 and 320 pixels. During the browser flow I recorded no page exceptions, failed network requests or HTTP 5xx responses. |
+
+**Cleanup.** I removed the two temporary accounts, their workspaces and test usage records. Neither account had a remaining session. A final query found zero matching accounts.
+
+### Limits of the production run
+
+- I deliberately left the daily limits unexhausted. The [configured limits](DEPLOYMENT.md#5-keep-ai-use-within-the-free-quota) are 10 requests across the service and 4 per account in a rolling 24 hours. Provider limits also apply.
+- The voice input was a synthetic WAV uploaded to the live endpoint. This did not measure microphone quality, accents or background noise.
+- Chrome viewport checks cover horizontal fit on the tested dashboard. Physical mobile devices, other browser engines, assistive technology and sustained load still need separate testing.
+- The successful health checks describe the service at test time. Free hosting can introduce [cold starts and database pauses](../README.md#free-hosting-limits).
+
+## Local production compatibility
 
 The [production check](../tests/production.py) starts its own disposable PostgreSQL cluster. It needs Python 3.12, PostgreSQL 16 command-line tools, OpenSSL 3 and free ports 5197 and 55497. On Windows it checks the standard PostgreSQL 16 and Git for Windows paths. Run it on an isolated development machine after the UI build, from the repository root.
 
@@ -23,7 +48,7 @@ I tested application revision `080d83a` in a separate checkout of the tracked fi
 | Chrome review, voice and account isolation | Passed using a synthetic microphone and simulated responses |
 | Email registration and session restart checks | Passed with a controllable server clock |
 | Live text extraction | Five sample responses and one targeted retry passed server validation. The first run misclassified Atlas. See the [evaluation](AI-EVALUATION.md). |
-| Live speech recognition | Not evaluated |
+| Live speech recognition | Outside this local run. The later hosted check used one synthetic clip. |
 
 ## What the checks cover
 

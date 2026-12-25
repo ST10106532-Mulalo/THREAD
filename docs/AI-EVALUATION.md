@@ -65,6 +65,14 @@ The last line was “Publish the homepage next Friday only after design approval
 
 Across the five notes, all eight owners (including blanks), deadline phrases and prerequisite lists matched the expected tasks in order. Seven quotes matched the exact expected wording. The first review quote omitted “It's urgent.” Four priorities and four project labels matched exactly. The notes never mention Orbit, so I would accept “General” for the voice memo even though the demo puts it in Orbit. The original Atlas mistake mattered because the project was actually written down.
 
+## Hosted analysis and transcription
+
+The [production run](TESTING.md#production-acceptance) used two separate inputs. The note had an explicit owner and a deadline that crossed a year boundary. With the reference date set to 31 December 2026, I expected one review task due on 1 January 2027.
+
+The live result contained one task to review the test plan. The owner matched the name in the note, the date resolved to 1 January 2027 and the supporting quote appeared in the input. This checks the model and THREAD’s date handling together.
+
+For transcription I used a synthetic WAV saying “Please send the project report tomorrow morning.” The transcript matched all seven words in order after ignoring capitalization and punctuation. The earlier **Voice memo** example supplied text directly. Only this hosted check sent speech to the live transcription service. One clear clip cannot establish accuracy for real meetings.
+
 ## A separate mistake in the AI-assisted code
 
 The first validator used `s.Quote.Contains(s.Owner)`. In a replay using code from `61e3248`, a three-letter prefix passed as a complete name. In `080d83a`, the same input left the owner blank and prompted “Confirm owner?” The full name still passed. The [current regression test](../tests/ReviewTests.cs) checks the same boundary using the first three letters of Mulalo. This was a coding error, separate from the live project classification mistake.

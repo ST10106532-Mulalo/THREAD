@@ -7,9 +7,23 @@ When a deadline changes in a follow-up note, a second checklist can leave me wit
 
 **Developer** · Mulalo
 
+## Try THREAD online
+
+[Open THREAD](https://thread-zz37.onrender.com/) and create a test account. Choose **Try a sample** on the dashboard. Start with **Sprint planning**, then try **Sprint follow-up** to see how a deadline changes without losing the original evidence. Sample previews use no AI quota.
+
+### What passed in production
+
+I tested the deployed app with two temporary accounts. One account could complete a task and see its history after signing back in. The other account could neither see nor change it. A fresh sign-in used the replacement Data Protection certificate. The dashboard fit four Chrome viewport widths from 320 to 1360 pixels without horizontal overflow.
+
+Live analysis turned “tomorrow” on 31 December into 1 January of the next year. Live transcription matched every word of one synthetic speech clip. A third AI request from the other account hit the shared two-request minute limit. The [production acceptance report](docs/TESTING.md#production-acceptance) explains how I checked those results and what remains untested.
+
+### Free hosting limits
+
+The first visit after 15 minutes of inactivity can take longer while [Render](https://render.com/docs/free) starts the service. [Supabase](https://supabase.com/docs/guides/deployment/going-into-prod) may pause projects with little activity over seven days. Live analysis and transcription share a budget. [Gemini project quotas](https://ai.google.dev/gemini-api/docs/rate-limits) can also limit availability.
+
 ## Hosting on Render
 
-The [deployment guide](docs/DEPLOYMENT.md) covers the Docker build, Supabase PostgreSQL, cookie keys, AI limits and checks after deployment. The hosted database starts empty. Running the app locally keeps your SQLite accounts and notes on your computer.
+The [deployment guide](docs/DEPLOYMENT.md) covers the Docker build, Supabase PostgreSQL, cookie keys, AI limits and checks after deployment. A new deployment starts with an empty database. Running the app locally keeps your SQLite accounts and notes on your computer.
 
 ## Run it locally
 
