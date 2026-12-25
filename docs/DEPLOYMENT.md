@@ -1,6 +1,6 @@
 # Deploy THREAD on Render with Supabase
 
-Use this guide after approving publication of `codex/publication`. Keep the development branches private. The Blueprint creates a single free Docker web service. It does not provision a database, a paid disk or a worker. Stop if any screen asks for an upgrade or payment. A successful local test does not establish that the hosted service is live.
+Deploy only the public `main` branch. The Blueprint creates a single free Docker web service. It does not provision a database, a paid disk or a worker. Stop if any screen asks for an upgrade or payment. A successful local test does not establish that the hosted service is live.
 
 ## 1. Database roles and TLS
 
@@ -76,7 +76,7 @@ docker run --rm --entrypoint sh thread:check -c 'test -s wwwroot/index.html && t
 
 ## 4. Configure Render
 
-1. After publication approval, connect only the THREAD repository to Render. Choose **New → Blueprint**, select `codex/publication` and the root [render.yaml](../render.yaml). The branch must exist by that name. Keep auto-deploy off. Choose a unique service name if necessary.
+1. Connect only the THREAD repository to Render. Choose **New → Blueprint**, select `main` and the root [render.yaml](../render.yaml). The branch must exist by that name. Keep auto-deploy off. Choose a unique service name if necessary.
 2. Confirm one **Free** web service and no paid resources. Supply `THREAD_DATABASE` and `THREAD_KEY_PFX` at the [Blueprint secret prompts](https://render.com/docs/blueprint-spec). Paste raw values without quotes. Keep `THREAD_TEST`, `THREAD_FAKE` and `THREAD_CLOCK` unset. Do not configure a public database password variable in Vite.
 3. Apply the Blueprint. Render supplies `PORT` and `RENDER_EXTERNAL_HOSTNAME`. THREAD binds to `0.0.0.0` on that port. [Render terminates HTTPS](https://render.com/docs/web-services) and redirects public HTTP. THREAD requires the Render hostname and forwarded HTTPS for application requests. Keep this listener behind Render. It is unsuitable for direct public HTTP access. No custom domain is configured.
 4. Check the deployment logs and open the assigned HTTPS URL. Use **Manual Deploy** for subsequent releases. Back up PostgreSQL and the key protection secret before migrations. Run only one migration deployment at a time. Rolling back the image does not reverse schema changes.

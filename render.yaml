@@ -3,7 +3,7 @@ services:
     name: thread
     runtime: docker
     plan: free
-    branch: codex/publication
+    branch: main
     autoDeployTrigger: "off"
     dockerfilePath: ./Dockerfile
     healthCheckPath: /readyz
